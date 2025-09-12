@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  hrms-frontend:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: hrms-frontend
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - hrms-network
+
+networks:
+  hrms-network:
+    driver: bridge

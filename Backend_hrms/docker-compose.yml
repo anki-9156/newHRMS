@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  hrms-backend:
+    build:
+      context: .
+      dockerfile: attendance_reports/dockerfile
+    container_name: hrms-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-host:3306/hrms_db
+      - SPRING_DATASOURCE_USERNAME=hrms_user
+      - SPRING_DATASOURCE_PASSWORD=your_password_here
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    networks:
+      - hrms-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: hrms-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=your_password_here
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../mysql-init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - hrms-network
+
+volumes:
+  mysql_data:
+
+networks:
+  hrms-network:
+    driver: bridge
